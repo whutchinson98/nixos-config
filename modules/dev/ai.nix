@@ -10,6 +10,7 @@
         ripgrep
         codex
         claude-code
+        herdr-core
         inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
 
