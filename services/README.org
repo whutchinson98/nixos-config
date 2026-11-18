@@ -1,15 +1,16 @@
 #+title: Personal services
 
 Every =.nix= file in this directory is loaded by import-tree as a flake-parts
-module, just like =modules/=. Files contribute to =flake.modules.nixos.services=;
-Forge imports that module once. Add another file contributing to the same module
-to enable a new service on Forge. Prefix a path component with =_= to park it.
+module, just like =modules/=. Forge imports =flake.modules.nixos.services= for
+its personal services. Media imports the separate =ebook-library= module. Prefix
+a path component with =_= to park a module.
 
-=containers.nix= imports the existing Podman aspect and creates the shared
-=services= network. New OCI containers can use =networks = [ "services" ];= and
+=containers.nix= defines the =service-containers= module, which imports the
+existing Podman aspect and creates a local =services= network on each host that
+uses it. New OCI containers can use =networks = [ "services" ];= and
 require/order themselves after =podman-network-services.service=. Containers that
-depend on PostgreSQL can set =dependsOn = [ "postgresql" ];=; PostgreSQL's systemd
-unit reports ready only once its TCP health check succeeds.
+run on Forge and depend on PostgreSQL can set =dependsOn = [ "postgresql" ];=.
+PostgreSQL's systemd unit reports ready only once its TCP health check succeeds.
 
 * PostgreSQL
 
@@ -76,3 +77,56 @@ sudo systemctl restart podman-postgresql
 
 Back up before upgrades. Changing the image's major version requires an explicit
 PostgreSQL migration (=pg_upgrade= or dump/restore), not just a tag change.
+
+* Ebook library
+
+[[file:../modules/services/ebook-library.nix][The ebook library module]] enables LazyLibrarian and Calibre-Web on Media.
+Both containers join Media's =services= Podman network and start at boot after
+the network and library initialization succeed. They use their own SQLite
+databases.
+
+- LazyLibrarian: =podman-lazylibrarian.service=, =127.0.0.1:5299=.
+- Calibre-Web: =podman-calibre-web.service=, =127.0.0.1:8083=.
+- Persistent root: =/var/lib/services/ebook-library=.
+- Application settings: =lazylibrarian/= and =calibre-web/= under that root.
+- Shared library: =books/=, mounted at =/books= in both containers.
+- Download staging: =downloads/=, mounted at =/downloads= in LazyLibrarian.
+- File owner: dedicated =ebooks= user/group (UID/GID 2000). =hutch= joins the
+  group for library and staging access after logging in again.
+
+=ebook-library-init.service= creates an empty Calibre library using =calibredb=
+only when =books/metadata.db= is missing. Existing libraries survive rebuilds and
+container recreation. To use an existing library, copy its entire directory,
+including =metadata.db= and book files, into =books/= before the first start and
+give =ebooks:ebooks= ownership. Back up the library and both settings directories.
+
+Deploy with =just deploy media=. Caddy serves both web interfaces over HTTPS on
+the tailnet, using the same Cloudflare DNS challenge as Jellyfin.
+
+Open [[https://calibre-web.thehutchery.media][Calibre-Web]], select =/books= as the library directory, and change the
+initial =admin= / =admin123= login. In [[https://lazylibrarian.thehutchery.media][LazyLibrarian]], set the ebook library
+directory to =/books=, download directory to =/downloads=, and Calibredb import
+program to =/usr/bin/calibredb=. Configure your providers and download client in
+LazyLibrarian's UI; credentials stay in its persistent configuration. Download
+clients must deliver completed files into the staging directory on Media or use a
+shared mount with matching paths.
+
+The [[https://docs.linuxserver.io/images/docker-lazylibrarian/][LazyLibrarian]] and [[https://docs.linuxserver.io/images/docker-calibre-web/][Calibre-Web]] images both use the supported
+=linuxserver/mods:universal-calibre= mod to supply Calibre tools. First startup
+needs network access to fetch images and the mod. For Calibre-Web conversion,
+set the Calibre binary directory to =/usr/bin/= in its admin settings.
+
+The container ports bind to loopback for Caddy. Inspect startup with:
+
+#+begin_src sh
+sudo systemctl status ebook-library-init podman-lazylibrarian podman-calibre-web
+sudo journalctl -u ebook-library-init -u podman-lazylibrarian -u podman-calibre-web
+#+end_src
+
+To update cached images, pull them explicitly and restart the units:
+
+#+begin_src sh
+sudo podman pull lscr.io/linuxserver/lazylibrarian:latest
+sudo podman pull lscr.io/linuxserver/calibre-web:latest
+sudo systemctl restart podman-lazylibrarian podman-calibre-web
+#+end_src

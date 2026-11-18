@@ -1,8 +1,9 @@
-# Shared runtime for personal services. Every file in services/ contributes to
-# this module; Forge imports it once to enable the whole stack.
+# Shared Podman runtime for the Forge services and the ebook library.
 { config, ... }:
 {
-  flake.modules.nixos.services =
+  flake.modules.nixos.services.imports = [ config.flake.modules.nixos.service-containers ];
+
+  flake.modules.nixos.service-containers =
     { pkgs, ... }:
     {
       imports = [ config.flake.modules.nixos.podman ];

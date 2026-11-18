@@ -12,6 +12,7 @@
         tailscale
         uptime-kuma
         media-stack
+        ebook-library
         nvidia
       ])
       ++ [

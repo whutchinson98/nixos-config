@@ -11,8 +11,10 @@ let
     }
   '';
   proxiedServices = {
+    calibre-web = 8083;
     jellyfin = 8096;
     jellyseerr = 5055;
+    lazylibrarian = 5299;
     radarr = 7878;
     sonarr = 8989;
     bazarr = 6767;
