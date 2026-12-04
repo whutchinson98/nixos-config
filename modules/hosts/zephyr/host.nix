@@ -10,6 +10,7 @@
         terminal
         dev
         onepassword
+        onepassword-ssh
         desktop
         audio
         bluetooth

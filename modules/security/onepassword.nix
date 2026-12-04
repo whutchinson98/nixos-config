@@ -1,9 +1,7 @@
-# 1Password — desktop app, CLI (including AWS credentials), and SSH agent
+# 1Password desktop app and CLI, with optional SSH agent integration.
 { config, ... }:
 {
   flake.modules.nixos.onepassword = {
-    home-manager.users.hutch.imports = [ config.flake.modules.homeManager.onepassword ];
-
     programs._1password.enable = true;
     programs._1password-gui = {
       enable = true;
@@ -11,7 +9,11 @@
     };
   };
 
-  flake.modules.homeManager.onepassword =
+  flake.modules.nixos.onepassword-ssh = {
+    home-manager.users.hutch.imports = [ config.flake.modules.homeManager.onepassword-ssh ];
+  };
+
+  flake.modules.homeManager.onepassword-ssh =
     { config, ... }:
     {
       # Enable the SSH agent in 1Password's Settings > Developer and store
