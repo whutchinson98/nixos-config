@@ -9,6 +9,7 @@
         hutch
         terminal
         dev
+        sops
         tailscale
         services
       ])
