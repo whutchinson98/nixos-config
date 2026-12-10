@@ -33,10 +33,11 @@
             respond "Forge HTTPS is ready."
           '';
 
-          # Replace this response with a loopback upstream when the vault is deployed.
           "vault.thehutchery.com".extraConfig = ''
             ${tlsConfig}
-            respond 503
+            reverse_proxy 127.0.0.1:8222 {
+              header_up X-Real-IP {remote_host}
+            }
           '';
         };
       };
