@@ -78,6 +78,30 @@ sudo systemctl restart podman-postgresql
 Back up before upgrades. Changing the image's major version requires an explicit
 PostgreSQL migration (=pg_upgrade= or dump/restore), not just a tag change.
 
+* Vaultwarden
+
+Deploy Forge with =just deploy forge=, then open
+[[https://vault.thehutchery.com][Vaultwarden]] from the tailnet. Caddy proxies HTTPS to the Vaultwarden container
+on =127.0.0.1:8222=. Point Bitwarden clients at =https://vault.thehutchery.com=.
+
+=vaultwarden-init.service= waits for PostgreSQL, creates the dedicated
+=vaultwarden= database and role, and generates credentials under
+=/var/lib/services/vaultwarden-secrets/=. Open
+[[https://vault.thehutchery.com/admin][the admin page]] and use the token from
+=sudo cat /var/lib/services/vaultwarden-secrets/admin-token= on Forge to invite
+your email address. With open registration disabled and no SMTP configured,
+visit [[https://vault.thehutchery.com/#/signup][the signup page]] using the
+invited address to create the account.
+
+Back up the =vaultwarden= PostgreSQL database and the persistent files in
+=/var/lib/services/vaultwarden/=, including attachments and keys. Preserve the
+root-only credentials in =/var/lib/services/vaultwarden-secrets/= as well.
+
+#+begin_src sh
+sudo systemctl status vaultwarden-init podman-vaultwarden
+sudo journalctl -u vaultwarden-init -u podman-vaultwarden
+#+end_src
+
 * Ebook library
 
 [[file:../modules/services/ebook-library.nix][The ebook library module]] enables LazyLibrarian and Calibre-Web on Media.
