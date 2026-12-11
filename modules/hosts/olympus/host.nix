@@ -10,6 +10,7 @@
         terminal
         dev
         onepassword
+        vaultwarden
         desktop
         audio
         tailscale
