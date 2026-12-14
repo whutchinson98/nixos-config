@@ -10,7 +10,7 @@
         terminal
         dev
         onepassword
-        onepassword-ssh
+        vaultwarden
         desktop
         audio
         bluetooth
@@ -31,11 +31,9 @@
           home-manager.users.hutch.dotfiles = {
             aws.credentialProvider = "onepassword";
             jujutsu.sshSigning.enable = true;
-            notificationProxy.startServer = true;
           };
 
-          home-manager.users.hutch.programs.jujutsu.settings.signing.key =
-            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIENMDh7q29md/cAQWBp13Fk//buN4KiQIiwJze+rRj9P";
+          home-manager.users.hutch.programs.jujutsu.settings.signing.key = "~/.ssh/id_ecdsa";
         }
       ];
   };
