@@ -6,14 +6,6 @@
       # NTP — media/K8s workloads are sensitive to clock skew
       services.chrony.enable = true;
 
-      services.openssh = {
-        enable = true;
-        settings = {
-          PermitRootLogin = "no";
-          PasswordAuthentication = false;
-        };
-      };
-
       networking.firewall.enable = true;
 
       environment.systemPackages = with pkgs; [

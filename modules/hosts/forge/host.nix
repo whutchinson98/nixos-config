@@ -19,8 +19,6 @@
           networking.hostName = "forge";
           nixpkgs.hostPlatform = "x86_64-linux";
 
-          services.openssh.enable = true;
-
           dotfiles.tailscale.sshMode = true;
 
           home-manager.users.hutch = {
