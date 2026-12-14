@@ -36,7 +36,7 @@
             # };
           };
 
-          home-manager.users.hutch.programs.jujutsu.settings.signing.key = "~/.ssh/id_ed25519";
+          home-manager.users.hutch.programs.jujutsu.settings.signing.key = "~/.ssh/id_ecdsa";
 
           # Host-specific home config rides along in the host module
           home-manager.users.hutch.dconf.settings = {
