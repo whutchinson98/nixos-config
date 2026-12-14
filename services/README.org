@@ -102,6 +102,27 @@ sudo systemctl status vaultwarden-init podman-vaultwarden
 sudo journalctl -u vaultwarden-init -u podman-vaultwarden
 #+end_src
 
+* Home Assistant
+
+Point the DNS-only =assistant.thehutchery.com= record at Forge's Tailscale IP.
+Deploy with =just deploy forge=, then open
+[[https://assistant.thehutchery.com][Home Assistant]] from the tailnet to create
+the owner account. Caddy handles HTTPS using the Cloudflare DNS challenge.
+
+The =podman-home-assistant.service= unit starts at boot. The container uses host
+networking for LAN device discovery and listens for web requests on
+=127.0.0.1:8123=. On first start, the unit seeds Home Assistant's HTTP settings
+to trust the loopback Caddy proxy. You can manage these settings under
+Settings → System → Network.
+
+Back up =/var/lib/services/home-assistant/=, which holds the configuration,
+SQLite database, and UI-managed settings.
+
+#+begin_src sh
+sudo systemctl status podman-home-assistant
+sudo journalctl -u podman-home-assistant
+#+end_src
+
 * Ebook library
 
 [[file:../modules/services/ebook-library.nix][The ebook library module]] enables LazyLibrarian and Calibre-Web on Media.
