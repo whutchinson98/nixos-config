@@ -57,7 +57,7 @@ Match Alacritty's font configuration.
 ** Theme
 
 #+begin_src emacs-lisp
-(setq doom-theme 'doom-nord)
+(setq doom-theme 'doom-gruvbox)
 #+end_src
 
 *** Vterm colors

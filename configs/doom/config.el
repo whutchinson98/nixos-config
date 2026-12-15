@@ -8,7 +8,7 @@
       doom-variable-pitch-font (font-spec :family "Alegreya" :size 18)
       doom-big-font (font-spec :family "GeistMono Nerd Font" :size 22))
 
-(setq doom-theme 'doom-nord)
+(setq doom-theme 'doom-gruvbox)
 
 (after! vterm
   (custom-set-faces!
