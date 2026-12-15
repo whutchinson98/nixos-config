@@ -22,12 +22,12 @@ Some Doom features use these for GPG configuration, email, file templates, and s
       user-mail-address "will@thehutchery.com")
 #+end_src
 
-* Email
+* Email (disabled)
 
 Use Proton Mail Bridge locally. Bridge handles the Proton login; =mbsync= syncs
 from Bridge into a local Maildir, =mu= indexes that Maildir, and =mu4e= reads it.
 
-#+begin_src emacs-lisp
+#+begin_src emacs-lisp :tangle no
 (after! mu4e
   (setq mu4e-maildir "~/Mail/proton"
         mu4e-get-mail-command "mbsync proton"

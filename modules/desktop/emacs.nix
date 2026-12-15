@@ -1,6 +1,6 @@
 {
   flake.modules.homeManager.desktop =
-    { config, pkgs, ... }:
+    { config, lib, pkgs, ... }:
     let
       doomConfigPath = "${config.home.homeDirectory}/nixos-config/configs/doom";
     in
@@ -12,7 +12,6 @@
             vterm
             pdf-tools
             treesit-grammars.with-all-grammars
-            mu4e
           ];
       };
 
@@ -32,7 +31,7 @@
           PartOf = [ "graphical-session.target" ];
           Requires = [ "graphical-session.target" ];
         };
-        Install.WantedBy = [ "graphical-session.target" ];
+        Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
       };
 
       # Keep Doom linked directly to the checked-out dotfiles instead of copying it
