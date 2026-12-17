@@ -22,26 +22,118 @@ Some Doom features use these for GPG configuration, email, file templates, and s
       user-mail-address "will@thehutchery.com")
 #+end_src
 
-* Email (disabled)
+* Email
 
-Use Proton Mail Bridge locally. Bridge handles the Proton login; =mbsync= syncs
-from Bridge into a local Maildir, =mu= indexes that Maildir, and =mu4e= reads it.
+=mbsync= syncs iCloud Mail to =~/Mail/icloud=, =mu= indexes that Maildir, and
+=msmtp= sends mail through iCloud. The From address comes from the Identity
+section above. It must be an address configured in iCloud Mail.
 
-#+begin_src emacs-lisp :tangle no
+#+begin_src emacs-lisp
 (after! mu4e
-  (setq mu4e-maildir "~/Mail/proton"
-        mu4e-get-mail-command "mbsync proton"
+  (setq mu4e-get-mail-command "mbsync icloud"
         mu4e-update-interval 300
         mu4e-change-filenames-when-moving t
-        mu4e-sent-folder "/Sent"
+        mu4e-sent-folder "/Sent Messages"
         mu4e-drafts-folder "/Drafts"
-        mu4e-trash-folder "/Trash"
+        mu4e-trash-folder "/Deleted Messages"
         mu4e-refile-folder "/Archive"
         message-send-mail-function #'message-send-mail-with-sendmail
         sendmail-program (executable-find "msmtp")
-        message-sendmail-extra-arguments '("--read-envelope-from")
+        message-sendmail-extra-arguments '("--account=icloud" "--read-envelope-from")
         message-sendmail-f-is-evil t))
 #+end_src
+
+** Set up iCloud Mail on a new machine
+
+The [[file:../../modules/desktop/email.nix][desktop email module]] installs
+=mbsync=, =msmtp=, and =mu=. Make sure these commands are available before
+setting up the account.
+
+*** 1. Store the app-specific password
+
+If you need a password, open your [[https://account.apple.com/][Apple Account]]
+in a browser and go to *Sign-In and Security → App-Specific Passwords*.
+Two-factor authentication must be enabled. See
+[[https://support.apple.com/en-us/102654][Apple's app-specific password instructions]].
+
+Run these commands and paste the password on its own line in the editor.
+Both mail tools read this private file from outside the repository.
+
+#+begin_src sh :tangle no
+mkdir -p ~/.config/icloud-mail ~/Mail/icloud
+touch ~/.config/icloud-mail/password
+chmod 600 ~/.config/icloud-mail/password
+nano ~/.config/icloud-mail/password
+#+end_src
+
+*** 2. Configure incoming mail with mbsync
+
+Add this configuration to =~/.mbsyncrc=. Replace =YOUR_ICLOUD_ADDRESS= with
+your primary iCloud Mail address.
+
+#+begin_src conf :tangle no
+IMAPAccount icloud
+Host imap.mail.me.com
+Port 993
+User YOUR_ICLOUD_ADDRESS
+PassCmd "cat ~/.config/icloud-mail/password"
+TLSType IMAPS
+
+IMAPStore icloud-remote
+Account icloud
+
+MaildirStore icloud-local
+Path ~/Mail/icloud/
+Inbox ~/Mail/icloud/INBOX
+SubFolders Verbatim
+
+Channel icloud
+Far :icloud-remote:
+Near :icloud-local:
+Patterns *
+Create Near
+Expunge Both
+SyncState *
+#+end_src
+
+*** 3. Configure outgoing mail with msmtp
+
+Add this account to =~/.msmtprc=. Use your full primary iCloud Mail address
+for =YOUR_ICLOUD_ADDRESS= and your configured sender address for
+=YOUR_FROM_ADDRESS=. Match the sender address in the Identity section above.
+
+#+begin_src conf :tangle no
+account icloud
+host smtp.mail.me.com
+port 587
+tls on
+tls_starttls on
+auth on
+user YOUR_ICLOUD_ADDRESS
+from YOUR_FROM_ADDRESS
+passwordeval cat ~/.config/icloud-mail/password
+#+end_src
+
+*** 4. Verify the mailbox and sync
+
+Run =mbsync -l icloud= to check the login and list the server's folders.
+If IMAP authentication fails with your full iCloud address, try the part
+before =@= in the =User= line of =~/.mbsyncrc=. Keep the full address in
+=.msmtprc=. See [[https://support.apple.com/en-us/102525][Apple's mail server settings]].
+
+Check the folder names against the mu4e settings above and adjust any that
+differ. When the folder listing works, run the first sync and build the
+index. Replace =YOUR_FROM_ADDRESS= with the sender address from step 3.
+
+#+begin_src sh :tangle no
+mbsync icloud
+mu init --maildir ~/Mail/icloud --my-address YOUR_FROM_ADDRESS
+mu index
+#+end_src
+
+*** 5. Reload Doom
+
+Run =doom sync=, restart Emacs, and open =M-x mu4e=.
 
 * Appearance
 ** Fonts

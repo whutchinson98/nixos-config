@@ -4,6 +4,19 @@
 (setq user-full-name "Will Hutchinson"
       user-mail-address "will@thehutchery.com")
 
+(after! mu4e
+  (setq mu4e-get-mail-command "mbsync icloud"
+        mu4e-update-interval 300
+        mu4e-change-filenames-when-moving t
+        mu4e-sent-folder "/Sent Messages"
+        mu4e-drafts-folder "/Drafts"
+        mu4e-trash-folder "/Deleted Messages"
+        mu4e-refile-folder "/Archive"
+        message-send-mail-function #'message-send-mail-with-sendmail
+        sendmail-program (executable-find "msmtp")
+        message-sendmail-extra-arguments '("--account=icloud" "--read-envelope-from")
+        message-sendmail-f-is-evil t))
+
 (setq doom-font (font-spec :family "GeistMono Nerd Font" :size 15)
       doom-variable-pitch-font (font-spec :family "Alegreya" :size 18)
       doom-big-font (font-spec :family "GeistMono Nerd Font" :size 22))
