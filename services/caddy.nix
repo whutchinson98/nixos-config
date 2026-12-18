@@ -33,12 +33,12 @@
             respond "Forge HTTPS is ready."
           '';
 
-          "vault.thehutchery.com".extraConfig = ''
-            ${tlsConfig}
-            reverse_proxy 127.0.0.1:8222 {
-              header_up X-Real-IP {remote_host}
-            }
-          '';
+          # "vault.thehutchery.com".extraConfig = ''
+          #   ${tlsConfig}
+          #   reverse_proxy 127.0.0.1:8222 {
+          #     header_up X-Real-IP {remote_host}
+          #   }
+          # '';
 
           "assistant.thehutchery.com".extraConfig = ''
             ${tlsConfig}
