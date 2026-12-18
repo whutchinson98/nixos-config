@@ -307,6 +307,23 @@ has finished, then refresh the agenda buffer."
   (org-roam-db-autosync-mode))
 #+end_src
 
+* Version control
+
+** Majutsu
+
+Majutsu's Evil integration still uses the old Evil Snipe disable functions.
+Provide compatibility aliases for the buffer-local functions and exclude Majutsu
+buffers from Evil Snipe's global modes so Majutsu's keybindings work.
+
+#+begin_src emacs-lisp
+(after! evil-snipe
+  (unless (fboundp 'turn-off-evil-snipe-mode)
+    (defalias 'turn-off-evil-snipe-mode #'evil-snipe-turn-off-mode))
+  (unless (fboundp 'turn-off-evil-snipe-override-mode)
+    (defalias 'turn-off-evil-snipe-override-mode #'evil-snipe-turn-off-override-mode))
+  (add-to-list 'evil-snipe-disabled-modes 'majutsu-mode))
+#+end_src
+
 * Projects
 ** Projectile
 
