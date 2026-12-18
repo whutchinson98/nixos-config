@@ -10,7 +10,6 @@
         terminal
         dev
         onepassword
-        vaultwarden
         desktop
         audio
         bluetooth

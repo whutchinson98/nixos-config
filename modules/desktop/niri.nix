@@ -84,7 +84,7 @@
           spawn-at-startup = [
             { command = [ "noctalia" ]; }
             { command = [ "xwayland-satellite" ]; }
-            { command = [ "bitwarden" ]; }
+            { command = [ "1password" ]; }
           ];
 
           environment = {
