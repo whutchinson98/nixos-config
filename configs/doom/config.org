@@ -191,6 +191,23 @@ Vterm renders ANSI colors through its own faces (which inherit from =term-color-
 (setq display-line-numbers-type t)
 #+end_src
 
+** Floating completions
+
+Use a centered picker for project files and other Vertico commands. Keep
+the height steady as the list of matches narrows.
+
+#+begin_src emacs-lisp
+(after! vertico
+  (setq vertico-count 25
+        vertico-resize nil
+        vertico-cycle t))
+
+(after! vertico-posframe
+  (setq vertico-posframe-width 140
+        vertico-posframe-border-width 7
+        vertico-posframe-poshandler #'posframe-poshandler-frame-center))
+#+end_src
+
 * Org mode
 
 Set Org paths before Org loads.
